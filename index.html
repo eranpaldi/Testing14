@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>הפועל תל אביב - מחלקת נוער | כלים מנטליים</title>
+
+  <!-- ✅ PWA (סעיף 4A) -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#d4001a">
+
+  <!-- ✅ iOS: -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="כלים מנטליים">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- Chart.js (לגרפים) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --red:#d4001a;
+      --black:#111;
+      --gray:#f4f5f7;
+      --card:#fff;
+      --muted:#6b7280;
+      --radius:18px;
+      --shadow:0 10px 30px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans Hebrew", sans-serif;
+      background:linear-gradient(180deg,#ffffff 0%, #fafafa 60%, #f7f7f7 100%);
+      color:var(--black);
+    }
+    header{
+      position:sticky; top:0;
+      background:rgba(255,255,255,.92);
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid rgba(0,0,0,.06);
+      z-index:10;
+    }
+    .topbar{
+      max-width:980px; margin:0 auto; padding:10px 14px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .logo{
+      width:44px; height:44px; border-radius:12px;
+      border:1px solid rgba(0,0,0,.08);
+      overflow:hidden; background:#fff;
+      display:grid; place-items:center;
+      flex:0 0 auto;
+    }
+    .logo img{width:100%; height:100%; object-fit:contain}
+    .titles{display:flex; flex-direction:column; gap:2px}
+    .h1{font-weight:800; font-size:15px; letter-spacing:.2px}
+    .h2{font-weight:700; font-size:13px; color:var(--muted)}
+    .container{max-width:980px; margin:0 auto; padding:16px 14px 28px}
+    .card{
+      background:var(--card);
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .welcome{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    }
+    .welcome h3{margin:0; font-size:20px}
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .btngrid{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:12px;
+    }
+    @media (max-width:720px){
+      .btngrid{grid-template-columns: 1fr; }
+    }
+    button{
+      border:0;
+      border-radius:16px;
+      padding:14px 14px;
+      font-weight:800;
+      font-size:16px;
+      cursor:pointer;
+      transition:transform .06s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+    button:active{transform:scale(.99)}
+    .primary{
+      background:var(--red); color:#fff;
+      box-shadow:0 10px 20px rgba(212,0,26,.18);
+    }
+    .secondary{
+      background:#111; color:#fff;
+      box-shadow:0 10px 20px rgba(0,0,0,.14);
+    }
+    .ghost{
+      background:var(--gray); color:#111;
+      border:1px solid rgba(0,0,0,.08);
+      box-shadow:none;
+    }
+    .disabled{opacity:.45; cursor:not-allowed}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      background:var(--gray);
+      border:1px solid rgba(0,0,0,.06);
+      font-weight:700;
+      color:#111;
+      font-size:13px;
+    }
+    .small{font-size:12px; color:var(--muted); font-weight:700}
+    .divider{height:1px; background:rgba(0,0,0,.08); margin:14px 0}
+    .screen{display:none}
+    .screen.active{display:block}
+    .title-lg{font-size:18px; font-weight:900; margin:0 0 6px}
+    .subtitle{color:var(--muted); font-weight:800; margin:0 0 10px}
+    .stepbox{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      margin-top:10px;
+    }
+    .timer{
+      font-size:42px;
+      font-weight:900;
+      letter-spacing:1px;
+    }
+    .instructions{
+      white-space:pre-line;
+      line-height:1.6;
+      font-weight:700;
+      color:#111;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:14px;
+      padding:12px;
+    }
+    .ratinggrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width:720px){ .ratinggrid{grid-template-columns:1fr} }
+    .inputcard{
+      background:var(--gray);
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:16px;
+      padding:12px;
+    }
+    label{display:block; font-weight:900; margin-bottom:8px}
+    input[type="range"]{width:100%}
+    .rangeval{font-weight:900; font-size:18px}
+    .chartwrap{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    @media (max-width:920px){ .chartwrap{grid-template-columns:1fr} }
+    .backrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .danger{
+      background:#fff;
+      border:1px solid rgba(212,0,26,.25);
+      color:var(--red);
+      font-weight:900;
+    }
+    .note{
+      margin-top:10px;
+      color:var(--muted);
+      font-weight:800;
+      font-size:12px;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="logo" title="סמל הפועל תל אביב">
+      <!-- החלף לקובץ מקומי: שמור לוגו בשם hapoel.png באותה תיקייה -->
+      <img src="hapoel.png" alt="Hapoel Tel Aviv Logo" onerror="this.style.display='none'; this.parentElement.textContent='🔴';" />
+    </div>
+    <div class="titles">
+      <div class="h1">הפועל תל אביב – מחלקת נוער</div>
+      <div class="h2">כלים מנטליים</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="card">
+      <div class="welcome">
+        <div>
+          <h3 id="welcomeText">ברוך הבא, סלים</h3>
+          <div class="small">אפליקציה אישית לתרגול כלים מנטליים לפני/בזמן משחק</div>
+        </div>
+        <div class="row">
+          <span class="pill" id="pillBreath">נשימות: 0%</span>
+          <span class="pill" id="pillViz">ויזואליזציה: 0%</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="btngrid">
+        <button class="primary" id="btnBreathing">נשימות</button>
+        <button class="secondary" id="btnViz">ויזואליזציה</button>
+        <button class="ghost" id="btnProgress">התקדמות</button>
+      </div>
+
+      <div class="note">
+        חוק חשוב: כל תרגיל חייב להסתיים עד סוף הזמן. אם יוצאים באמצע – התרגול לא נחשב, והשלב הבא לא נפתח.
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE LIST -->
+  <section id="practiceList" class="screen">
+    <div class="card">
+      <div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div>
+          <p class="title-lg" id="practiceTitle">נשימות</p>
+          <p class="subtitle" id="practiceSubtitle">בחר תרגול (נפתח בהדרגה לפי השלמה)</p>
+        </div>
+        <div class="row">
+          <span class="pill" id="practicePill">0%</span>
+        </div>
+      </div>
+
+      <div id="stepsContainer" class="row" style="flex-direction:column; gap:10px;"></div>
+
+      <div class="backrow">
+        <button class="ghost" id="backHome1">חזרה לבית</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SESSION -->
+  <section id="session" class="screen">
+    <div class="card">
+      <p class="title-lg" id="sessionTitle">תרגול</p>
+      <p class="subtitle" id="sessionMeta">משך: 1:00</p>
+
+      <div class="stepbox">
+        <div class="timer" id="timer">01:00</div>
+        <div class="row">
+          <button class="primary" id="btnStart">התחל</button>
+          <!-- תיקון סוגריים + ניסוח -->
+          <button class="danger disabled" id="btnExit" disabled>בטל תרגול</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="instructions" id="instructions"></div>
+
+      <div class="note" id="audioNote"></div>
+    </div>
+  </section>
+
+  <!-- POST SESSION RATINGS -->
+  <section id="ratings" class="screen">
+    <div class="card">
+      <p class="title-lg">סיום תרגול ✅</p>
+      <p class="subtitle">מלא דירוג קצר (נדרש כדי לשמור התקדמות)</p>
+
+      <div class="ratinggrid">
+        <div class="inputcard">
+          <label>מידת הנוחות בשימוש בכלי (1–10)</label>
+          <input id="comfortRange" type="range" min="1" max="10" value="6" />
+          <div>נוחות: <span class="rangeval" id="comfortVal">6</span></div>
+        </div>
+
+        <div class="inputcard">
+          <label>מידת ההצלחה שחוויתי (1–10)</label>
+          <input id="successRange" type="range" min="1" max="10" value="6" />
+          <div>הצלחה: <span class="rangeval" id="successVal">6</span></div>
+        </div>
+      </div>
+
+      <div class="backrow">
+        <button class="primary" id="saveRatings">שמור</button>
+        <button class="ghost" id="cancelRatings">חזרה (בלי שמירה)</button>
+      </div>
+
+      <div class="note">* בלי שמירה – התרגול לא ייחשב כהושלם והשלב הבא לא ייפתח.</div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="progress" class="screen">
+    <div class="card">
+      <p class="title-lg">התקדמות</p>
+      <p class="subtitle">עמודות השלמה + גרף דירוגים (נוחות/הצלחה)</p>
+
+      <div class="chartwrap">
+        <div class="card" style="box-shadow:none;">
+          <p class="title-lg" style="font-size:16px;">אחוזי השלמה</p>
+          <canvas id="completionChart" height="180"></canvas>
+        </div>
+
+        <div class="card" style="box-shadow:none;">
+          <p class="title-lg" style="font-size:16px;">דירוגים אחרי תרגול</p>
+          <canvas id="ratingsChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <div class="small" id="statsText"></div>
+        <div class="row">
+          <button class="ghost" id="resetAll">איפוס נתונים</button>
+          <button class="ghost" id="backHome2">חזרה לבית</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/** =========================
+ *  הגדרות + נתונים (מתקדמים)
+ *  ========================= */
+const PLAYER_NAME_DEFAULT = "סלים";
+const LS_KEY = "hapoel_youth_mental_app_v1";
+
+const breathingSteps = [
+  {
+    title: "תרגול 1 – היכרות (1 דקה)",
+    durationSec: 60,
+    instructions:
+`שב זקוף. הנח יד אחת על החזה ויד אחת על הבטן.
+נשום דרך האף 4 שניות – הרגש שהבטן מתרחבת.
+נשוף לאט 4 שניות דרך הפה – שחרר כתפיים ולסת.
+חזור בקצב רגוע עד הסיום.`,
+    voiceTextHE:
+`נשימה עדינה דרך האף… ארבע…
+שים לב שהבטן מתרחבת…
+נשיפה איטית… ארבע…
+רכך כתפיים ולסת…
+המשך בקצב הזה עד שהטיימר מסתיים.`
+  },
+  {
+    title: "תרגול 2 – Box Breathing (2 דקות)",
+    durationSec: 120,
+    instructions:
+`שאיפה 4 שניות
+החזקה 4 שניות
+נשיפה 4 שניות
+החזקה 4 שניות
+חזור על המחזור עד הסיום.
+מיקוד: יציבות לפני משחק / פנדל / לחץ.`,
+    voiceTextHE:
+`שאיפה… החזקה…
+נשיפה… החזקה…
+קצב יציב ומבוקר…
+המשך עד הסוף.`
+  },
+  {
+    title: "תרגול 3 – Coherent Breathing (3 דקות)",
+    durationSec: 180,
+    instructions:
+`שאיפה 5 שניות דרך האף
+נשיפה 5 שניות (אף/פה) לאט
+מטרה: בערך 6 נשימות בדקה.
+אם יש מחשבות – חזור בעדינות לקצב.`,
+    voiceTextHE:
+`שאיפה לחמש… נשיפה לחמש…
+אם המחשבות נודדות… חזור בעדינות לקצב הנשימה.`
+  },
+  {
+    title: "תרגול 4 – לפני משחק (5 דקות)",
+    durationSec: 300,
+    instructions:
+`2 דקות נשימה קוהרנטית (5/5)
+2 דקות: שים לב למתח בגוף ושחרר בהדרגה
+דקה אחרונה: בחר מילה אחת שמכוונת אותך (למשל: "שקט", "חד") וחזור עליה בנשיפה.`,
+    voiceTextHE:
+`נשימה רגועה… שחרר מתח מהכתפיים ומהפנים…
+ובדקה האחרונה… בחר מילה אחת… וחזור אליה בכל נשיפה.`
+  },
+  {
+    title: "תרגול 5 – שליטה מלאה (10 דקות)",
+    durationSec: 600,
+    instructions:
+`מטרה: ויסות מלא לאורך זמן.
+5 דקות קצב קוהרנטי (5/5)
+3 דקות: דמיין רגע לחץ במשחק, ושמור על נשימה יציבה
+2 דקות: חזרה למיקוד נקי – רק נשימה ומילה מכוונת.`,
+    voiceTextHE:
+`נשימה יציבה…
+גם כשיש לחץ… אתה נשאר רגוע…
+ועכשיו… חזרה למיקוד נקי… רק נשימה… ומילה מכוונת.`
+  }
+];
+
+const visualizationSteps = [
+  {
+    title: "תרגול 1 – דימוי בסיסי (2 דקות)",
+    durationSec: 120,
+    instructions:
+`עצום עיניים ודמיין שאתה על הדשא.
+שים לב לפרטים: אור, קולות, ריח, תחושת נעליים.
+אתה רגוע ונושם. רק מייצב תמונה.`,
+    voiceTextHE:
+`עצום עיניים…
+דמיין את הדשא מתחת לרגליים…
+את האור… את הקולות…
+אתה רגוע… ונושם… ומייצב את התמונה.`
+  },
+  {
+    title: "תרגול 2 – פעולה טכנית (3 דקות)",
+    durationSec: 180,
+    instructions:
+`דמיין קבלת כדור + סריקה + מסירה מדויקת.
+הרגש את הגוף: צעד ראשון, יציבה, מגע בכדור.
+מטרה: דיוק וחזרתיות.`,
+    voiceTextHE:
+`דמיין קבלת כדור…
+סריקה קצרה…
+מסירה מדויקת…
+הרגש את הצעד הראשון… ואת המגע בכדור.`
+  },
+  {
+    title: "תרגול 3 – לחץ משחק (5 דקות)",
+    durationSec: 300,
+    instructions:
+`דמיין מצב צמוד ומלחיץ.
+יש טעות קטנה – ואתה חוזר מהר לפוקוס.
+מטרה: התאוששות מהירה והמשך ביצוע.`,
+    voiceTextHE:
+`יש לחץ…
+קורה משהו קטן… ואתה מתאפס מהר…
+נשימה אחת… וחזרה לפוקוס… ולהמשך משחק.`
+  },
+  {
+    title: "תרגול 4 – הצלחה מלאה (7 דקות)",
+    durationSec: 420,
+    instructions:
+`דמיון עשיר: תחושה, קצב לב, הזעה, תקשורת עם חברים.
+אתה מבצע 2–3 פעולות טובות ברצף.
+מטרה: ביטחון וזרימה.`,
+    voiceTextHE:
+`הרגש את המשחק…
+את הדופק… את הגוף…
+אתה מבצע שתי פעולות טובות ברצף…
+בביטחון… ובזרימה.`
+  },
+  {
+    title: "תרגול 5 – רוטינת טרום משחק (10 דקות)",
+    durationSec: 600,
+    instructions:
+`סימולציה מלאה: חימום → כניסה → פעולה ראשונה מוצלחת.
+תן לתמונה להיות כמו סרט אמיתי.
+מטרה: כניסה מוכנה למשחק.`,
+    voiceTextHE:
+`חימום…
+כניסה למגרש…
+והפעולה הראשונה מצליחה…
+תן לזה להיות כמו סרט אמיתי… ברור ומדויק.`
+  }
+];
+
+/** =========================
+ *  מצב אפליקציה (LocalStorage)
+ *  ========================= */
+function loadState(){
+  const raw = localStorage.getItem(LS_KEY);
+  if(raw){
+    try { return JSON.parse(raw); } catch(e) {}
+  }
+  return {
+    playerName: PLAYER_NAME_DEFAULT,
+    completed: { breathing: 0, visualization: 0 }, // כמה שלבים הושלמו (0-5)
+    logs: [] // {type:'breathing'|'visualization', stepIndex, ts, comfort, success}
+  };
+}
+function saveState(){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+let state = loadState();
+
+/** =========================
+ *  ניווט מסכים
+ *  ========================= */
+const screens = ["home","practiceList","session","ratings","progress"];
+function showScreen(id){
+  screens.forEach(s => document.getElementById(s).classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(id === "home") renderHome();
+  if(id === "progress") renderProgress();
+}
+
+const el = (id)=>document.getElementById(id);
+
+function fmtTime(sec){
+  const m = Math.floor(sec/60);
+  const s = sec%60;
+  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+/** =========================
+ *  מסך בית
+ *  ========================= */
+function completionPercent(type){
+  const total = 5;
+  const done = state.completed[type];
+  return Math.round((done/total)*100);
+}
+function renderHome(){
+  el("welcomeText").textContent = `ברוך הבא, ${state.playerName}`;
+  el("pillBreath").textContent = `נשימות: ${completionPercent("breathing")}%`;
+  el("pillViz").textContent = `ויזואליזציה: ${completionPercent("visualization")}%`;
+}
+
+/** =========================
+ *  רשימת תרגולים + נעילה
+ *  ========================= */
+let currentType = null; // 'breathing' | 'visualization'
+function openPractice(type){
+  currentType = type;
+  const isBreath = type === "breathing";
+  el("practiceTitle").textContent = isBreath ? "נשימות" : "ויזואליזציה";
+  el("practicePill").textContent = `${completionPercent(type)}% השלמה`;
+  el("practiceSubtitle").textContent = "בחר תרגול (נפתח בהדרגה לפי השלמה)";
+
+  const steps = isBreath ? breathingSteps : visualizationSteps;
+  const doneCount = state.completed[type];
+
+  const container = el("stepsContainer");
+  container.innerHTML = "";
+
+  steps.forEach((st, idx)=>{
+    const locked = idx > doneCount;     // רק next נפתח
+    const completed = idx < doneCount;  // כבר הושלם
+
+    const wrap = document.createElement("div");
+    wrap.className = "card";
+    wrap.style.boxShadow = "none";
+    wrap.style.display = "flex";
+    wrap.style.gap = "10px";
+    wrap.style.alignItems = "center";
+    wrap.style.justifyContent = "space-between";
+
+    const left = document.createElement("div");
+    left.innerHTML = `
+      <div style="font-weight:900; font-size:15px">${st.title}</div>
+      <div class="small">משך: ${fmtTime(st.durationSec)}</div>
+    `;
+
+    const right = document.createElement("div");
+    const btn = document.createElement("button");
+    btn.textContent = completed ? "בוצע ✅" : (locked ? "נעול 🔒" : "התחל");
+    btn.className = completed ? "ghost" : (locked ? "ghost disabled" : "primary");
+    btn.disabled = completed || locked;
+    btn.onclick = ()=> startSession(type, idx);
+
+    right.appendChild(btn);
+
+    wrap.appendChild(left);
+    wrap.appendChild(right);
+    container.appendChild(wrap);
+  });
+
+  showScreen("practiceList");
+}
+
+/** =========================
+ *  סשן תרגול + טיימר + קול (TTS)
+ *  ========================= */
+let session = {
+  type:null, stepIndex:null,
+  remaining:0,
+  running:false,
+  intervalId:null,
+  startedAt:null
+};
+let ttsUtterance = null;
+
+function pickHebrewVoice(){
+  if(!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const heVoices = voices.filter(v => (v.lang || "").toLowerCase().startsWith("he"));
+  if(!heVoices.length) return null;
+
+  // ניסיון למצוא קול "נשי" לפי שם (לא תמיד קיים/מדויק, אבל עוזר)
+  const femaleHint = (v)=> /female|woman|heb|carmit|noa|maya|shira|yael|tamar|gal/i.test(v.name);
+  return heVoices.find(femaleHint) || heVoices[0];
+}
+
+function speak(text){
+  // TTS בעברית + קול עדין/נשי ככל האפשר
+  if(!("speechSynthesis" in window)) return false;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "he-IL";
+
+    // עדין יותר: קצת איטי + גבוה יותר
+    u.rate = 0.92;   // איטי/רגוע
+    u.pitch = 1.25;  // מעט גבוה יותר (נשי יותר)
+
+    const v = pickHebrewVoice();
+    if(v) u.voice = v;
+
+    ttsUtterance = u;
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function startSession(type, stepIndex){
+  const steps = (type==="breathing") ? breathingSteps : visualizationSteps;
+  const st = steps[stepIndex];
+
+  session.type = type;
+  session.stepIndex = stepIndex;
+  session.remaining = st.durationSec;
+  session.running = false;
+  session.startedAt = null;
+  clearInterval(session.intervalId);
+
+  el("sessionTitle").textContent = st.title;
+  el("sessionMeta").textContent = `משך: ${fmtTime(st.durationSec)} | סוג: ${type==="breathing" ? "נשימות" : "ויזואליזציה"}`;
+  el("timer").textContent = fmtTime(session.remaining);
+  el("instructions").textContent = st.instructions;
+
+  el("btnStart").className = "primary";
+  el("btnStart").disabled = false;
+  el("btnStart").textContent = "התחל";
+
+  el("btnExit").classList.add("disabled");
+  el("btnExit").disabled = true;
+
+  // TTS note (עברית)
+  el("audioNote").textContent = "הנחיות קוליות (עברית) יופעלו בתחילת התרגול אם הדפדפן תומך בקול עברי.";
+
+  showScreen("session");
+}
+
+function tick(){
+  if(!session.running) return;
+  session.remaining -= 1;
+  if(session.remaining < 0) session.remaining = 0;
+  el("timer").textContent = fmtTime(session.remaining);
+
+  if(session.remaining === 0){
+    finishSession();
+  }
+}
+
+function beginSession(){
+  if(session.running) return;
+
+  const steps = (session.type==="breathing") ? breathingSteps : visualizationSteps;
+  const st = steps[session.stepIndex];
+
+  session.running = true;
+  session.startedAt = Date.now();
+
+  // מאפשר לצאת אבל זה יבטל
+  el("btnExit").classList.remove("disabled");
+  el("btnExit").disabled = false;
+
+  el("btnStart").disabled = true;
+  el("btnStart").textContent = "רץ…";
+
+  // ניסיון TTS בעברית
+  speak(st.voiceTextHE || "התחל תרגול ברוגע…");
+
+  window.onbeforeunload = function(){
+    if(session.running) return "אם תצא עכשיו – התרגול לא ייחשב כהושלם.";
+  };
+
+  session.intervalId = setInterval(tick, 1000);
+}
+
+function cancelSession(){
+  // ביטול מלא - לא נחשב
+  clearInterval(session.intervalId);
+  session.running = false;
+  window.onbeforeunload = null;
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  showScreen("home");
+}
+
+function finishSession(){
+  clearInterval(session.intervalId);
+  session.running = false;
+  window.onbeforeunload = null;
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+  // מעבר למסך דירוגים (חובה לשמור כדי שהתרגול ייחשב)
+  el("comfortRange").value = 6;
+  el("successRange").value = 6;
+  el("comfortVal").textContent = "6";
+  el("successVal").textContent = "6";
+  showScreen("ratings");
+}
+
+function saveRatingsAndComplete(){
+  const comfort = Number(el("comfortRange").value);
+  const success = Number(el("successRange").value);
+
+  state.logs.push({
+    type: session.type,
+    stepIndex: session.stepIndex,
+    ts: new Date().toISOString(),
+    comfort,
+    success
+  });
+
+  const doneCount = state.completed[session.type];
+  if(session.stepIndex === doneCount){
+    state.completed[session.type] = Math.min(5, doneCount + 1);
+  }
+
+  saveState();
+  showScreen("home");
+}
+
+/** =========================
+ *  מסך התקדמות - 2 עמודות (בר-צ'ארט)
+ *  ========================= */
+let completionChart = null;
+let ratingsChart = null;
+
+function renderProgress(){
+  const totalSessions = state.logs.length;
+  const last = state.logs[state.logs.length - 1];
+  el("statsText").textContent = totalSessions
+    ? `סך הכל תרגולים: ${totalSessions} | אחרון: ${new Date(last.ts).toLocaleString("he-IL")}`
+    : "עדיין אין תרגולים שמורים.";
+
+  // 1) גרף עמודות: אחוז השלמה נשימות מול ויזואליזציה
+  const breathPct = completionPercent("breathing");
+  const vizPct = completionPercent("visualization");
+
+  const ctx1 = el("completionChart").getContext("2d");
+  if(completionChart) completionChart.destroy();
+  completionChart = new Chart(ctx1, {
+    type: "bar",
+    data: {
+      labels: ["נשימות", "ויזואליזציה"],
+      datasets: [{
+        label: "אחוזי השלמה",
+        data: [breathPct, vizPct]
+      }]
+    },
+    options: {
+      responsive:true,
+      scales: {
+        y: { min:0, max:100, ticks:{ callback:(v)=>v+"%" } }
+      },
+      plugins: {
+        legend: { display:false },
+        tooltip: { callbacks:{ label:(ctx)=> `${ctx.raw}%` } }
+      }
+    }
+  });
+
+  // 2) גרף דירוגים (נוחות/הצלחה לאורך זמן)
+  const lastN = 20;
+  const logs = state.logs.slice(-lastN);
+  const labels = logs.map(l => {
+    const d = new Date(l.ts);
+    return d.toLocaleDateString("he-IL",{month:"2-digit",day:"2-digit"}) + " " + d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"});
+  });
+
+  const comfortData = logs.map(l => l.comfort);
+  const successData = logs.map(l => l.success);
+
+  const ctx2 = el("ratingsChart").getContext("2d");
+  if(ratingsChart) ratingsChart.destroy();
+  ratingsChart = new Chart(ctx2, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label:"נוחות", data: comfortData, tension:0.25 },
+        { label:"הצלחה", data: successData, tension:0.25 }
+      ]
+    },
+    options: {
+      responsive:true,
+      scales: {
+        y: { min:1, max:10, ticks:{ stepSize:1 } }
+      }
+    }
+  });
+}
+
+/** =========================
+ *  חיבורים לכפתורים
+ *  ========================= */
+el("btnBreathing").onclick = ()=> openPractice("breathing");
+el("btnViz").onclick = ()=> openPractice("visualization");
+el("btnProgress").onclick = ()=> showScreen("progress");
+
+el("backHome1").onclick = ()=> showScreen("home");
+el("backHome2").onclick = ()=> showScreen("home");
+
+el("btnStart").onclick = ()=> beginSession();
+el("btnExit").onclick = ()=> cancelSession();
+
+el("comfortRange").oninput = (e)=> el("comfortVal").textContent = e.target.value;
+el("successRange").oninput = (e)=> el("successVal").textContent = e.target.value;
+
+el("saveRatings").onclick = ()=> saveRatingsAndComplete();
+el("cancelRatings").onclick = ()=> showScreen("home");
+
+el("resetAll").onclick = ()=>{
+  if(confirm("לאפס את כל הנתונים?")){
+    localStorage.removeItem(LS_KEY);
+    state = loadState();
+    saveState();
+    showScreen("home");
+  }
+};
+
+/** =========================
+ *  אתחול
+ *  ========================= */
+// חשוב: בחלק מהדפדפנים קולות נטענים רק אחרי אינטראקציה
+document.addEventListener("click", ()=>{
+  if("speechSynthesis" in window) window.speechSynthesis.getVoices();
+},{once:true});
+
+renderHome();
+</script>
+</body>
+</html>
